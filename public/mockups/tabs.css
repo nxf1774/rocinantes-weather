@@ -153,23 +153,6 @@ body {
   }
 }
 
-.loc-head.is-compact {
-  padding-bottom: 6px;
-}
-
-.loc-head.is-compact .loc-name {
-  font-size: 22px;
-  letter-spacing: -0.03em;
-}
-
-.loc-head.is-compact .loc-pin {
-  font-size: 11px;
-}
-
-.loc-head.is-compact .loc-meta {
-  font-size: 12px;
-}
-
 .tabs-houses {
   display: flex;
   gap: 2px;

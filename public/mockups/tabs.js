@@ -942,14 +942,6 @@ document.getElementById("refresh-btn").addEventListener("click", async () => {
   }
 });
 
-window.addEventListener(
-  "scroll",
-  () => {
-    document.getElementById("loc-head")?.classList.toggle("is-compact", window.scrollY > 28);
-  },
-  { passive: true }
-);
-
 function syncThemePill() {
   const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
   document.querySelectorAll(".theme-pill [data-theme-choice]").forEach((button) => {
