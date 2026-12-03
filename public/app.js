@@ -641,11 +641,37 @@ function renderAlerts(payload) {
 }
 
 
-function mix(from, to, t) {
-  const a = from.match(/\w\w/g).map((hex) => parseInt(hex, 16));
-  const b = to.match(/\w\w/g).map((hex) => parseInt(hex, 16));
-  const c = a.map((channel, i) => Math.round(channel + (b[i] - channel) * t));
-  return `rgb(${c.join(",")})`;
+function precipAmount(inches) {
+  if (inches == null || inches < 0.05) return "";
+  if (inches < 0.1) return "<0.1 in";
+  const rounded = Math.round(inches * 10) / 10;
+  if (rounded >= 10 || Math.abs(rounded - Math.round(rounded)) < 0.001) return `${Math.round(rounded)} in`;
+  return `${rounded.toFixed(1)} in`;
+}
+
+function dayIcon(code) {
+  const sun = `<circle cx="12" cy="12" r="3.7" fill="#f5b301"/><g stroke="#f5b301" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.1 5.1l1.5 1.5M17.4 17.4l1.5 1.5M18.9 5.1 17.4 6.6M6.6 17.4 5.1 18.9"/></g>`;
+  const cloud = `<path fill="#b0b8c2" d="M8 16.6h8.1a3.1 3.1 0 0 0 .3-6.2 4 4 0 0 0-7.6-1.1 2.8 2.8 0 0 0-.8 7.3z"/>`;
+  const drops = `<g stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"><path d="M9.2 17.2 8.3 19.4M12.4 17.2 11.5 19.4M15.6 17.2 14.7 19.4"/></g>`;
+  const flakes = `<g fill="#7eb6e8"><circle cx="9" cy="18.2" r="1.05"/><circle cx="12.4" cy="19.3" r="1.05"/><circle cx="15.6" cy="18" r="1.05"/></g>`;
+  const bolt = `<path fill="#f5b301" d="m13.4 14.4 2.3.1-2.6 3.6h1.8L12.6 22l2.6-4.2h-1.9l.1-3.4z"/>`;
+  const wrap = (body) => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+  const c = Number(code);
+  if (c === 0) return wrap(sun);
+  if (c === 1 || c === 2) {
+    return wrap(
+      `<circle cx="15.2" cy="7.6" r="2.5" fill="#f5b301"/><g stroke="#f5b301" stroke-width="1.35" stroke-linecap="round"><path d="M15.2 3.2v1.3M15.2 10.6v1.3M11.4 7.6h1.3M17.6 7.6h1.3M12.6 5l.9.9M17 9.4l.9.9M17.8 5l-.9.9M13.5 9.4l-.9.9"/></g><path fill="#b0b8c2" d="M6.2 17.6h8.4a2.9 2.9 0 0 0 .2-5.8 3.6 3.6 0 0 0-7-1.1 2.6 2.6 0 0 0-1.6 6.9z"/>`
+    );
+  }
+  if ([71, 73, 75, 77, 85, 86].includes(c)) return wrap(cloud + flakes);
+  if ([95, 96, 99].includes(c)) return wrap(cloud + bolt);
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(c)) return wrap(cloud + drops);
+  if (c === 45 || c === 48) {
+    return wrap(
+      `${cloud}<g stroke="#b0b8c2" stroke-width="1.4" stroke-linecap="round"><path d="M7.5 18.6h6.2M9.2 20.6h5"/></g>`
+    );
+  }
+  return wrap(cloud);
 }
 
 function renderRanges(meteo) {
@@ -659,6 +685,7 @@ function renderRanges(meteo) {
   const rows = daily.time
     .map((day, i) => ({
       day,
+      code: num(daily.weather_code?.[i]),
       lo: num(daily.temperature_2m_min?.[i]),
       hi: num(daily.temperature_2m_max?.[i]),
       pop: num(daily.precipitation_probability_max?.[i]),
@@ -672,18 +699,29 @@ function renderRanges(meteo) {
   const span = Math.max(1, max - min);
   host.innerHTML = rows
     .map((row) => {
-      const left = ((row.lo - min) / span) * 100;
-      const width = Math.max(4, ((row.hi - row.lo) / span) * 100);
-      const label = row.day === today ? "Today" : new Date(`${row.day}T12:00:00`).toLocaleDateString("en-US", { weekday: "short" });
-      const color = mix("4aa3e0", "e8893a", (row.hi - min) / span);
-      const pop = row.pop == null ? "—" : `${Math.round(row.pop)}%`;
-      const inches = row.inches == null ? "—" : `${row.inches.toFixed(2)}″`;
-      return `<div class="range-row">
+      let left = ((row.lo - min) / span) * 100;
+      let width = ((row.hi - row.lo) / span) * 100;
+      if (width < 8) {
+        left = Math.max(0, left - (8 - width) / 2);
+        width = 8;
+        if (left + width > 100) left = 100 - width;
+      }
+      const right = Math.max(0, 100 - left - width);
+      const label =
+        row.day === today
+          ? "Today"
+          : new Date(`${row.day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+      const wet = row.pop != null && row.pop >= 30;
+      const pop = row.pop == null ? "" : `${Math.round(row.pop)}%`;
+      const amount = precipAmount(row.inches);
+      const condition = weatherFromCode(row.code, true);
+      return `<div class="range-row" role="listitem" aria-label="${label}, ${condition}, ${pop || "no precip chance"}${amount ? `, ${amount}` : ""}, low ${Math.round(row.lo)}°, high ${Math.round(row.hi)}°">
         <span class="range-day">${label}</span>
+        <span class="range-ico">${dayIcon(row.code)}</span>
+        <span class="range-pop${wet ? " is-wet" : ""}"><b>${pop}</b>${amount ? `<small>${escapeHtml(amount)}</small>` : ""}</span>
         <span class="range-lo">${Math.round(row.lo)}°</span>
-        <span class="range-track"><span class="range-fill" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%;background:${color}"></span></span>
+        <span class="range-track"><span class="range-fill" style="clip-path:inset(0 ${right.toFixed(1)}% 0 ${left.toFixed(1)}%)"></span></span>
         <span class="range-hi">${Math.round(row.hi)}°</span>
-        <span class="range-rain">${pop} · ${inches}</span>
       </div>`;
     })
     .join("");
