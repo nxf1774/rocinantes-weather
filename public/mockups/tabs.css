@@ -38,7 +38,15 @@ body {
   justify-content: space-between;
 }
 
+.loc-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
 .loc-name {
+  min-width: 0;
   margin: 0;
   font-family: "Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   font-size: 40px;
@@ -49,6 +57,19 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.loc-pin {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.loc-pin[hidden] {
+  display: none;
 }
 
 .loc-meta {
@@ -141,6 +162,10 @@ body {
 .loc-head.is-compact .loc-name {
   font-size: 22px;
   letter-spacing: -0.03em;
+}
+
+.loc-head.is-compact .loc-pin {
+  font-size: 11px;
 }
 
 .loc-head.is-compact .loc-meta {

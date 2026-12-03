@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="../styles.css?v=20261126b" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800&display=swap" />
-    <link rel="stylesheet" href="tabs.css?v=20261203i" />
+    <link rel="stylesheet" href="tabs.css?v=20261203j" />
   </head>
   <body>
     <div class="tabs-shell">
@@ -60,7 +60,10 @@
             </button>
           </div>
         </div>
-        <h1 class="loc-name" id="place">—</h1>
+        <div class="loc-title">
+          <h1 class="loc-name" id="place">—</h1>
+          <span class="loc-pin" id="loc-pin" hidden>Pinned</span>
+        </div>
         <p class="loc-meta">
           <span>Your weather · updated <span id="loc-updated">—</span></span>
           <button class="loc-refresh" id="precise-btn" type="button" aria-label="Use precise location">
@@ -207,6 +210,6 @@
       </button>
     </nav>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="tabs.js?v=20261203i"></script>
+    <script src="tabs.js?v=20261203j"></script>
   </body>
 </html>

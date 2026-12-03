@@ -39,6 +39,7 @@ function storageSet(key, value) {
 }
 
 const AWAY_KEY = "weather-away-fix";
+const AWAY_MODE_KEY = "weather-away-mode";
 
 function round4(value) {
   const n = Number(value);
@@ -68,6 +69,30 @@ function writeAwayFix(fix) {
       savedAt: Date.now(),
     })
   );
+}
+
+function readAwayMode() {
+  const stored = storageGet(AWAY_MODE_KEY);
+  if (stored === "manual" || stored === "auto") return stored;
+  const fix = readAwayFix();
+  const inferred = fix && (fix.source === "manual" || fix.source === "zip" || fix.source === "search") ? "manual" : "auto";
+  storageSet(AWAY_MODE_KEY, inferred);
+  return inferred;
+}
+
+function writeAwayMode(mode) {
+  storageSet(AWAY_MODE_KEY, mode === "manual" ? "manual" : "auto");
+}
+
+function syncPin() {
+  const pin = document.getElementById("loc-pin");
+  if (pin) pin.hidden = !(houseId === "beach" && readAwayMode() === "manual");
+}
+
+function paintPlace(title) {
+  const place = document.getElementById("place");
+  if (place && title != null) place.textContent = title;
+  syncPin();
 }
 
 function house() {
@@ -358,6 +383,8 @@ function applyAway(fix) {
   storageSet("weather-house", "beach");
   syncHouses();
   showAwayTools(true);
+  if (fix?.name) paintPlace(fix.name);
+  else syncPin();
 }
 
 function showAwayTools(show) {
@@ -367,10 +394,12 @@ function showAwayTools(show) {
 
 async function usePreciseLocation() {
   showLocError("");
+  writeAwayMode("auto");
   houseId = "beach";
   storageSet("weather-house", "beach");
   syncHouses();
   showAwayTools(true);
+  syncPin();
   const button = document.getElementById("precise-btn");
   if (button) button.classList.add("is-busy");
   try {
@@ -384,11 +413,21 @@ async function usePreciseLocation() {
     } catch (error) {
       /* the coarse fix is enough */
     }
+    if (readAwayMode() === "manual") return;
     const named = await nameFromCoords(lat, lon);
-    applyAway(named);
+    if (readAwayMode() === "manual") return;
+    applyAway({ ...named, source: "gps" });
     await refresh();
   } catch (error) {
-    showLocError(gpsMessage(error));
+    if (readAwayMode() === "manual") return;
+    try {
+      const ip = await loadIpLocation();
+      if (readAwayMode() === "manual") return;
+      applyAway(ip);
+      await refresh();
+    } catch (ipError) {
+      showLocError(gpsMessage(error));
+    }
   } finally {
     if (button) button.classList.remove("is-busy");
   }
@@ -400,23 +439,33 @@ async function useIpLocation() {
   syncHouses();
   showAwayTools(true);
   showLocError("");
+  if (readAwayMode() === "manual") {
+    const locked = readAwayFix();
+    if (locked) {
+      applyAway(locked);
+      await refresh();
+      return;
+    }
+    writeAwayMode("auto");
+  }
   const cached = readAwayFix();
-  if (cached) {
+  if (cached && cached.source !== "manual" && cached.source !== "zip" && cached.source !== "search") {
     applyAway(cached);
     await refresh();
-  } else {
-    const place = document.getElementById("place");
-    if (place) place.textContent = "Finding nearby town…";
+  } else if (!cached) {
+    paintPlace("Finding nearby town…");
   }
   try {
     const ip = await loadIpLocation();
+    if (readAwayMode() === "manual") return;
     applyAway(ip);
     await refresh();
   } catch (error) {
+    if (readAwayMode() === "manual") return;
     if (!readAwayFix()) {
       showLocError("Couldn’t estimate a nearby town from this network. Enter a ZIP or town.");
       const place = document.getElementById("place");
-      if (place && place.textContent === "Finding nearby town…") place.textContent = "Away";
+      if (place && place.textContent === "Finding nearby town…") paintPlace("Away");
       const plain = document.getElementById("plain");
       if (plain) plain.textContent = "Set a ZIP or town to load Away weather.";
     }
@@ -792,8 +841,7 @@ function renderAll() {
   renderAlmanac(bundle.meteo);
   setUpdated();
   placeTitle().then((title) => {
-    const place = document.getElementById("place");
-    if (place) place.textContent = title;
+    paintPlace(title);
   });
 }
 
@@ -859,6 +907,7 @@ document.querySelector(".tabs-houses").addEventListener("click", (event) => {
   showLocError("");
   showAwayTools(false);
   syncHouses();
+  syncPin();
   refresh();
 });
 
@@ -872,7 +921,8 @@ document.getElementById("place-search").addEventListener("submit", async (event)
   showLocError("");
   try {
     const found = await searchPlace(input.value);
-    applyAway(found);
+    writeAwayMode("manual");
+    applyAway({ ...found, source: "manual" });
     input.value = "";
     await refresh();
   } catch (error) {
