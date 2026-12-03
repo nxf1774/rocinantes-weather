@@ -270,37 +270,55 @@ body {
   border-radius: 99px;
 }
 
+.radar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.radar-play {
+  appearance: none;
+  border: 0;
+  background: color-mix(in srgb, var(--text) 8%, var(--bg));
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
 .radar-frame {
-  height: 280px;
+  height: 300px;
+  margin-top: 8px;
   border-radius: 16px;
   overflow: hidden;
   background: var(--pill-night, #15202b);
 }
 
-.radar-frame iframe {
+.radar-frame .leaflet-container {
   width: 100%;
   height: 100%;
-  border: 0;
-  display: block;
+  background: var(--pill-night, #15202b);
+  font: inherit;
 }
 
-.radar-legend {
+.dbz {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
   margin-top: 10px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 650;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
 }
 
-.radar-legend i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 4px;
-  border-radius: 2px;
-  vertical-align: -1px;
+.dbz span {
+  flex: 1;
+  padding: 3px 0;
+  text-align: center;
+  color: #102018;
 }
 
 .radar-meta {
@@ -312,9 +330,20 @@ body {
   font-size: 12px;
 }
 
+.radar-meta b {
+  color: var(--text);
+  font-weight: 700;
+}
+
 .radar-meta a {
   color: var(--blue);
   font-weight: 650;
+}
+
+.radar-attrib {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .sky-line,

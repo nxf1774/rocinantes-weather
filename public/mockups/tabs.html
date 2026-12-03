@@ -34,7 +34,8 @@
       })();
     </script>
     <link rel="stylesheet" href="../styles.css?v=20261126b" />
-    <link rel="stylesheet" href="tabs.css?v=20261203a" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="tabs.css?v=20261203b" />
   </head>
   <body>
     <div class="tabs-shell">
@@ -104,21 +105,26 @@
 
       <section class="tab-panel" data-panel="radar" id="panel-radar" hidden>
         <div class="radar-card">
-          <p class="hourly-kicker" id="radar-title">Radar</p>
-          <div class="radar-frame" id="radar-frame">
-            <p class="radar-placeholder" id="radar-placeholder">Loading radar…</p>
+          <div class="radar-toolbar">
+            <p class="hourly-kicker" id="radar-title">Radar</p>
+            <button class="radar-play" id="radar-play" type="button" aria-pressed="false">Play</button>
           </div>
-          <div class="radar-legend" aria-hidden="true">
-            <span><i style="background:#b7e38a"></i>Light</span>
-            <span><i style="background:#3daf3a"></i>Moderate</span>
-            <span><i style="background:#f0d23a"></i>Heavy</span>
-            <span><i style="background:#e15b2a"></i>Intense</span>
-            <span><i style="background:#d24be0"></i>Extreme</span>
+          <div class="radar-frame" id="radar-map"></div>
+          <div class="dbz" aria-label="Reflectivity in dBZ">
+            <span style="background:#04e9e7">5</span>
+            <span style="background:#019ff4">15</span>
+            <span style="background:#02fd02">25</span>
+            <span style="background:#fdf802">35</span>
+            <span style="background:#fd9500">45</span>
+            <span style="background:#fd0000;color:#fff">55</span>
+            <span style="background:#f800fd;color:#fff">65</span>
+            <span style="background:#9854c6;color:#fff">75</span>
           </div>
           <div class="radar-meta">
-            <span id="radar-time">Timestamp when the map loads</span>
-            <a id="radar-link" href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Full radar</a>
+            <span><b id="radar-stamp">—</b> · <span id="radar-time">Updated —</span></span>
+            <a id="radar-link" href="https://mesonet.agron.iastate.edu/GIS/apps/rview/warnings.phtml" target="_blank" rel="noopener noreferrer">Full radar</a>
           </div>
+          <p class="radar-attrib">Radar: Iowa Environmental Mesonet / NOAA NEXRAD</p>
         </div>
       </section>
 
@@ -155,8 +161,8 @@
               <p>
                 Forecasts and alerts from the
                 <a href="https://www.weather.gov/">National Weather Service</a>.
-                Radar map from
-                <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy.com</a>.
+                Radar from the
+                <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener noreferrer">Iowa Environmental Mesonet</a>.
               </p>
             </div>
           </details>
@@ -182,6 +188,7 @@
         Almanac
       </button>
     </nav>
-    <script src="tabs.js?v=20261203a"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="tabs.js?v=20261203b"></script>
   </body>
 </html>

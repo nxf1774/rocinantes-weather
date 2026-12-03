@@ -12,7 +12,15 @@ const CHROME = {
 
 let houseId = "home";
 let bundle = null;
-let radarMounted = "";
+let radarMap = null;
+let radarMarker = null;
+let radarBase = null;
+let radarFrames = [];
+let radarIndex = 10;
+let radarTimer = null;
+let radarValid = null;
+let radarCache = "";
+const RADAR_AGES = [50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 0];
 
 function storageGet(key) {
   try {
@@ -570,47 +578,117 @@ function renderAlmanac(meteo) {
     <div class="record-line"><span>Month to date</span><b>${mtd == null ? "—" : `${mtd.toFixed(2)}"`}</b></div>`;
 }
 
-function windyUrl() {
+function radarLayerName(age) {
+  if (!age) return "nexrad-n0q-900913";
+  return `nexrad-n0q-900913-m${String(age).padStart(2, "0")}m`;
+}
+
+function radarTileUrl(age) {
+  const stamp = radarCache || "0";
+  return `https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/${radarLayerName(age)}/{z}/{x}/{y}.png?v=${stamp}`;
+}
+
+function basemapUrl() {
+  const dark = document.documentElement.dataset.theme !== "light";
+  const name = dark ? "World_Dark_Gray_Base" : "World_Light_Gray_Base";
+  return `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${name}/MapServer/tile/{z}/{y}/{x}`;
+}
+
+function radarIsShowing() {
+  const panel = document.getElementById("panel-radar");
+  return Boolean(panel && !panel.hidden && document.visibilityState !== "hidden");
+}
+
+function frameClock(age) {
+  if (!radarValid) return "—";
+  const when = new Date(radarValid.getTime() - age * 60000);
+  return when.toLocaleString("en-US", { timeZone: zone(), hour: "numeric", minute: "2-digit" });
+}
+
+function updatedAgo() {
+  if (!radarValid) return "Updated —";
+  const mins = Math.max(0, Math.round((Date.now() - radarValid.getTime()) / 60000));
+  return mins === 1 ? "Updated 1 min ago" : `Updated ${mins} min ago`;
+}
+
+function showRadarFrame(index) {
+  radarIndex = index;
+  radarFrames.forEach((layer, i) => layer.setOpacity(i === index ? 0.75 : 0));
+  const stamp = document.getElementById("radar-stamp");
+  const time = document.getElementById("radar-time");
+  if (stamp) stamp.textContent = frameClock(RADAR_AGES[index]);
+  if (time) time.textContent = updatedAgo();
+}
+
+function setRadarPlaying(playing) {
+  const button = document.getElementById("radar-play");
+  if (button) {
+    button.setAttribute("aria-pressed", playing ? "true" : "false");
+    button.textContent = playing ? "Pause" : "Play";
+  }
+  clearInterval(radarTimer);
+  radarTimer = null;
+  if (!playing) return;
+  radarTimer = setInterval(() => {
+    if (!radarIsShowing()) {
+      setRadarPlaying(false);
+      return;
+    }
+    showRadarFrame((radarIndex + 1) % RADAR_AGES.length);
+  }, 480);
+}
+
+async function loadRadarValid() {
+  const data = await fetchJson("https://mesonet.agron.iastate.edu/data/gis/images/4326/USCOMP/n0q_0.json");
+  const valid = data?.meta?.valid;
+  radarValid = valid ? new Date(valid) : null;
+}
+
+async function refreshRadarTiles() {
+  await loadRadarValid().catch(() => {});
+  const stamp = radarValid ? radarValid.toISOString() : String(Date.now());
+  if (stamp !== radarCache) {
+    radarCache = stamp;
+    radarFrames.forEach((layer, i) => layer.setUrl(radarTileUrl(RADAR_AGES[i])));
+  }
+  showRadarFrame(radarIndex);
+}
+
+function ensureRadarMap() {
+  if (radarMap || typeof L === "undefined") return;
   const here = house();
-  const lat = here.lat.toFixed(4);
-  const lon = here.lon.toFixed(4);
-  const params = new URLSearchParams({
-    lat,
-    lon,
-    detailLat: lat,
-    detailLon: lon,
-    width: "390",
-    height: "280",
-    zoom: "8",
-    level: "surface",
-    overlay: "radar",
-    product: "radar",
-    marker: "true",
-    calendar: "now",
-    type: "map",
-    location: "coordinates",
-    metricWind: "mph",
-    metricTemp: "°F",
-    radarRange: "-1",
-  });
-  return `https://embed.windy.com/embed2.html?${params}`;
+  radarMap = L.map("radar-map", { zoomControl: false, scrollWheelZoom: false }).setView([here.lat, here.lon], 7);
+  radarBase = L.tileLayer(basemapUrl(), {
+    maxZoom: 16,
+    attribution: "Tiles &copy; Esri",
+  }).addTo(radarMap);
+  radarFrames = RADAR_AGES.map((age, i) =>
+    L.tileLayer(radarTileUrl(age), { opacity: i === RADAR_AGES.length - 1 ? 0.75 : 0 }).addTo(radarMap)
+  );
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--blue").trim() || "#3e7ca8";
+  radarMarker = L.circleMarker([here.lat, here.lon], {
+    radius: 7,
+    color: "#ffffff",
+    weight: 2,
+    fillColor: accent,
+    fillOpacity: 1,
+  }).addTo(radarMap);
+  showRadarFrame(RADAR_AGES.length - 1);
 }
 
 function mountRadar() {
   const here = house();
-  const key = `${here.lat.toFixed(3)},${here.lon.toFixed(3)}`;
   document.getElementById("radar-title").textContent = `Radar · ${here.name}`;
-  document.getElementById("radar-link").href = `https://www.windy.com/${here.lat}/${here.lon}?radar,${here.lat},${here.lon},8`;
-  const stamp = new Date().toLocaleString("en-US", { timeZone: zone(), hour: "numeric", minute: "2-digit" });
-  document.getElementById("radar-time").textContent = `Map loaded ${stamp}`;
-  if (radarMounted === key) return;
-  radarMounted = key;
-  const frame = document.getElementById("radar-frame");
-  const iframe = document.createElement("iframe");
-  iframe.title = `Radar centered on ${here.name}`;
-  iframe.loading = "lazy";
-  iframe.src = windyUrl();
-  frame.replaceChildren(iframe);
+  document.getElementById("radar-link").href = "https://mesonet.agron.iastate.edu/GIS/apps/rview/warnings.phtml";
+  ensureRadarMap();
+  if (!radarMap) return;
+  radarMap.setView([here.lat, here.lon], 7);
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--blue").trim() || "#3e7ca8";
+  radarMarker.setLatLng([here.lat, here.lon]);
+  radarMarker.setStyle({ fillColor: accent });
+  if (radarBase) radarBase.setUrl(basemapUrl());
+  radarMap.invalidateSize();
+  refreshRadarTiles();
 }
 
 function renderAll() {
@@ -635,7 +713,6 @@ async function refresh() {
     loadForecast().catch(() => null),
   ]);
   bundle = { meteo, alerts, forecast };
-  radarMounted = "";
   renderAll();
   if (currentTab() === "radar") mountRadar();
 }
@@ -692,6 +769,7 @@ document.getElementById("theme-btn").addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = next;
   storageSet("weather-theme", next);
+  if (radarBase) radarBase.setUrl(basemapUrl());
   const palette = document.documentElement.dataset.palette || "slate";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", CHROME[palette][next]);
 });
@@ -706,6 +784,19 @@ document.querySelector(".palette-picker").addEventListener("click", (event) => {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", CHROME[palette][theme]);
   syncPalette();
 });
+
+document.getElementById("radar-play").addEventListener("click", () => {
+  const playing = document.getElementById("radar-play").getAttribute("aria-pressed") === "true";
+  setRadarPlaying(!playing);
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!radarIsShowing()) setRadarPlaying(false);
+});
+
+setInterval(() => {
+  if (radarMap && radarIsShowing()) refreshRadarTiles();
+}, 5 * 60 * 1000);
 
 document.getElementById("alert-toggle").addEventListener("click", () => {
   const list = document.getElementById("alert-list");
