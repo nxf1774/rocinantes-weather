@@ -85,6 +85,49 @@ body {
   animation: loc-spin 0.8s linear infinite;
 }
 
+.loc-error {
+  margin: 6px 0 0;
+  color: var(--alert, #a33b45);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.place-search {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.place-search[hidden] {
+  display: none;
+}
+
+.place-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  padding: 8px 10px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.place-search button {
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
 @keyframes loc-spin {
   to {
     transform: rotate(360deg);

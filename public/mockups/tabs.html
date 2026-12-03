@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="../styles.css?v=20261126b" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800&display=swap" />
-    <link rel="stylesheet" href="tabs.css?v=20261203h" />
+    <link rel="stylesheet" href="tabs.css?v=20261203i" />
   </head>
   <body>
     <div class="tabs-shell">
@@ -63,6 +63,12 @@
         <h1 class="loc-name" id="place">—</h1>
         <p class="loc-meta">
           <span>Your weather · updated <span id="loc-updated">—</span></span>
+          <button class="loc-refresh" id="precise-btn" type="button" aria-label="Use precise location">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <path d="M12 3.5v3.2M12 17.3v3.2M3.5 12h3.2M17.3 12h3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
           <button class="loc-refresh" id="refresh-btn" type="button" aria-label="Refresh weather">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M19.5 12a7.5 7.5 0 1 1-2.1-5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -70,6 +76,11 @@
             </svg>
           </button>
         </p>
+        <p class="loc-error" id="loc-error" hidden></p>
+        <form class="place-search" id="place-search" hidden>
+          <input id="place-query" type="search" placeholder="ZIP or town" autocomplete="postal-code" enterkeyhint="search" aria-label="ZIP or town" />
+          <button type="submit">Set</button>
+        </form>
       </header>
 
       <section class="tab-panel" data-panel="now" id="panel-now">
@@ -196,6 +207,6 @@
       </button>
     </nav>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="tabs.js?v=20261203h"></script>
+    <script src="tabs.js?v=20261203i"></script>
   </body>
 </html>

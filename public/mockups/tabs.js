@@ -38,31 +38,60 @@ function storageSet(key, value) {
   }
 }
 
-function house() {
-  const saved = readLocations();
-  const base = HOUSES[houseId] || HOUSES.home;
-  const over = saved[houseId] || {};
-  return { ...base, ...over, id: base.id, slot: base.name };
+const AWAY_KEY = "weather-away-fix";
+
+function round4(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  return Math.round(n * 10000) / 10000;
 }
 
-function placeFromSaved(entry) {
-  const name = String(entry?.name || "");
-  return /,\s*[A-Z]{2}$/.test(name) ? name : "";
+function readAwayFix() {
+  try {
+    const fix = JSON.parse(storageGet(AWAY_KEY) || "null");
+    if (!fix || round4(fix.lat) == null || round4(fix.lon) == null) return null;
+    return { ...fix, lat: round4(fix.lat), lon: round4(fix.lon) };
+  } catch (error) {
+    return null;
+  }
+}
+
+function writeAwayFix(fix) {
+  storageSet(
+    AWAY_KEY,
+    JSON.stringify({
+      lat: round4(fix.lat),
+      lon: round4(fix.lon),
+      name: fix.name || "",
+      zip: fix.zip || "",
+      source: fix.source || "",
+      savedAt: Date.now(),
+    })
+  );
+}
+
+function house() {
+  if (houseId !== "beach") {
+    return { ...HOUSES.home, id: "home", slot: "Home", lat: round4(HOUSES.home.lat), lon: round4(HOUSES.home.lon) };
+  }
+  const fix = readAwayFix();
+  if (!fix) return { id: "beach", slot: "Away", name: "", zip: "", lat: null, lon: null };
+  return { id: "beach", slot: "Away", name: fix.name || "", zip: fix.zip || "", lat: fix.lat, lon: fix.lon };
 }
 
 async function placeTitle() {
+  if (houseId !== "beach") return "Pasadena, MD";
   const here = house();
-  const saved = placeFromSaved(readLocations()[here.id]);
-  if (saved) return saved;
-  if (here.zip === "21122") return "Pasadena, MD";
-  try {
-    const data = await fetchJson(`https://api.zippopotam.us/us/${here.zip}`);
-    const place = data.places?.[0];
-    if (place) return `${place["place name"]}, ${place["state abbreviation"]}`;
-  } catch (error) {
-    /* keep the slot name */
+  if (/,\s*[A-Z]{2}$/.test(here.name || "")) return here.name;
+  if (here.zip && here.zip.length === 5) {
+    try {
+      const found = await geocodeZip(here.zip);
+      if (found?.name) return found.name;
+    } catch (error) {
+      /* fall through */
+    }
   }
-  return here.slot || "Home";
+  return here.name || "Nearby town";
 }
 
 function setUpdated(date = new Date()) {
@@ -219,8 +248,184 @@ function dayLength(sunrise, sunset) {
   return `${h}h ${m}m`;
 }
 
+async function geocodeZip(zip) {
+  const data = await fetchJson(`https://api.zippopotam.us/us/${zip}`);
+  const place = data.places?.[0];
+  if (!place) throw new Error("not-found");
+  return {
+    zip,
+    name: `${place["place name"]}, ${place["state abbreviation"]}`,
+    lat: round4(place.latitude),
+    lon: round4(place.longitude),
+    source: "zip",
+  };
+}
+
+async function nameFromCoords(lat, lon) {
+  const data = await fetchJson(`https://api.weather.gov/points/${lat},${lon}`, {
+    headers: { Accept: "application/geo+json" },
+  });
+  const rel = data.properties?.relativeLocation?.properties || {};
+  const city = rel.city;
+  const state = rel.state;
+  return {
+    lat,
+    lon,
+    name: city && state ? `${city}, ${state}` : "Current location",
+    zip: "",
+    source: "gps",
+  };
+}
+
+function showLocError(message) {
+  const node = document.getElementById("loc-error");
+  if (!node) return;
+  node.textContent = message || "";
+  node.hidden = !message;
+}
+
+function gpsMessage(error) {
+  const code = error?.code;
+  if (code === 1 && navigator.brave) {
+    return "Location is off for this site in Brave: tap the lion icon → Site settings.";
+  }
+  if (code === 1) {
+    return "Location is off for this site in Safari. Use the aA menu → Website Settings → Location.";
+  }
+  if (code === 2) return "The phone couldn’t get a position. Try again near a window, or search for a ZIP or town.";
+  if (code === 3) return "Location timed out. Try again, or search for a ZIP or town.";
+  if (error?.message === "unsupported") return "This browser can’t share location. Search for a ZIP or town.";
+  if (error?.message === "us-only") return "That spot is outside the US. Search for a US ZIP or town.";
+  if (error?.message === "not-found") return "Couldn’t find that ZIP or town.";
+  if (error?.message === "ip-miss") return "Couldn’t estimate a nearby town from this network. Enter a ZIP or town.";
+  return "Couldn’t use that location. Search for a ZIP or town.";
+}
+
+function getDevicePosition(highAccuracy) {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(Object.assign(new Error("unsupported"), { code: 0 }));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(resolve, reject, {
+      enableHighAccuracy: highAccuracy,
+      timeout: highAccuracy ? 15000 : 12000,
+      maximumAge: 10 * 60 * 1000,
+    });
+  });
+}
+
+async function loadIpLocation() {
+  const data = await fetchJson("/api/geo");
+  const lat = round4(data.latitude);
+  const lon = round4(data.longitude);
+  if (lat == null || lon == null) throw Object.assign(new Error("ip-miss"), { code: 0 });
+  const region = String(data.regionCode || "");
+  const city = data.city || "";
+  let name = city && region.length === 2 ? `${city}, ${region}` : city;
+  let zip = String(data.postalCode || "").replace(/\D/g, "").slice(0, 5);
+  if (!/,\s*[A-Z]{2}$/.test(name) && zip.length === 5) {
+    try {
+      const fromZip = await geocodeZip(zip);
+      name = fromZip.name;
+      return { ...fromZip, lat, lon, source: "ip" };
+    } catch (error) {
+      /* keep the city from the edge */
+    }
+  }
+  return { lat, lon, name: name || "Nearby town", zip, source: "ip" };
+}
+
+async function searchPlace(query) {
+  const q = String(query || "").trim();
+  if (/^\d{5}$/.test(q)) return geocodeZip(q);
+  if (q.length < 2) throw Object.assign(new Error("not-found"), { code: 0 });
+  const rows = await fetchJson(
+    `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=us&limit=1&q=${encodeURIComponent(q)}`,
+    { headers: { Accept: "application/json" } }
+  );
+  const hit = Array.isArray(rows) ? rows[0] : null;
+  if (!hit) throw Object.assign(new Error("not-found"), { code: 0 });
+  const lat = round4(hit.lat);
+  const lon = round4(hit.lon);
+  const named = await nameFromCoords(lat, lon);
+  return { ...named, source: "search" };
+}
+
+function applyAway(fix) {
+  writeAwayFix(fix);
+  houseId = "beach";
+  storageSet("weather-house", "beach");
+  syncHouses();
+  showAwayTools(true);
+}
+
+function showAwayTools(show) {
+  const form = document.getElementById("place-search");
+  if (form) form.hidden = !show;
+}
+
+async function usePreciseLocation() {
+  showLocError("");
+  houseId = "beach";
+  storageSet("weather-house", "beach");
+  syncHouses();
+  showAwayTools(true);
+  const button = document.getElementById("precise-btn");
+  if (button) button.classList.add("is-busy");
+  try {
+    const coarse = await getDevicePosition(false);
+    let lat = round4(coarse.coords.latitude);
+    let lon = round4(coarse.coords.longitude);
+    try {
+      const fine = await getDevicePosition(true);
+      lat = round4(fine.coords.latitude);
+      lon = round4(fine.coords.longitude);
+    } catch (error) {
+      /* the coarse fix is enough */
+    }
+    const named = await nameFromCoords(lat, lon);
+    applyAway(named);
+    await refresh();
+  } catch (error) {
+    showLocError(gpsMessage(error));
+  } finally {
+    if (button) button.classList.remove("is-busy");
+  }
+}
+
+async function useIpLocation() {
+  houseId = "beach";
+  storageSet("weather-house", "beach");
+  syncHouses();
+  showAwayTools(true);
+  showLocError("");
+  const cached = readAwayFix();
+  if (cached) {
+    applyAway(cached);
+    await refresh();
+  } else {
+    const place = document.getElementById("place");
+    if (place) place.textContent = "Finding nearby town…";
+  }
+  try {
+    const ip = await loadIpLocation();
+    applyAway(ip);
+    await refresh();
+  } catch (error) {
+    if (!readAwayFix()) {
+      showLocError("Couldn’t estimate a nearby town from this network. Enter a ZIP or town.");
+      const place = document.getElementById("place");
+      if (place && place.textContent === "Finding nearby town…") place.textContent = "Away";
+      const plain = document.getElementById("plain");
+      if (plain) plain.textContent = "Set a ZIP or town to load Away weather.";
+    }
+  }
+}
+
 async function loadMeteo() {
   const here = house();
+  if (here.lat == null || here.lon == null) return null;
   const day = new Date();
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone(), day: "numeric" }).format(day);
   const past = String(Math.max(0, Math.min(30, Number(parts) - 1)));
@@ -256,6 +461,7 @@ async function loadMeteo() {
 
 async function loadAlerts() {
   const here = house();
+  if (here.lat == null || here.lon == null) return null;
   return fetchJson(`https://api.weather.gov/alerts/active?point=${here.lat},${here.lon}`, {
     headers: { Accept: "application/geo+json" },
   });
@@ -644,10 +850,34 @@ document.querySelector(".tabbar").addEventListener("click", (event) => {
 document.querySelector(".tabs-houses").addEventListener("click", (event) => {
   const button = event.target.closest("[data-house]");
   if (!button) return;
-  houseId = button.dataset.house === "beach" ? "beach" : "home";
-  storageSet("weather-house", houseId);
+  if (button.dataset.house === "beach") {
+    useIpLocation();
+    return;
+  }
+  houseId = "home";
+  storageSet("weather-house", "home");
+  showLocError("");
+  showAwayTools(false);
   syncHouses();
   refresh();
+});
+
+document.getElementById("precise-btn").addEventListener("click", () => {
+  usePreciseLocation();
+});
+
+document.getElementById("place-search").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = document.getElementById("place-query");
+  showLocError("");
+  try {
+    const found = await searchPlace(input.value);
+    applyAway(found);
+    input.value = "";
+    await refresh();
+  } catch (error) {
+    showLocError(gpsMessage(error));
+  }
 });
 
 document.getElementById("refresh-btn").addEventListener("click", async () => {
@@ -728,4 +958,9 @@ houseId = storageGet("weather-house") === "beach" ? "beach" : "home";
 syncHouses();
 syncPalette();
 showTab(currentTab());
-refresh();
+if (houseId === "beach") {
+  showAwayTools(true);
+  useIpLocation();
+} else {
+  refresh();
+}
