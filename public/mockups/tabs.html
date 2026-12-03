@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="../styles.css?v=20261126b" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800&display=swap" />
-    <link rel="stylesheet" href="tabs.css?v=20261203c" />
+    <link rel="stylesheet" href="tabs.css?v=20261203e" />
   </head>
   <body>
     <div class="tabs-shell">
@@ -61,13 +61,18 @@
       </header>
 
       <section class="tab-panel" data-panel="now" id="panel-now">
-        <div class="now-hero">
-          <div class="now-icon" id="now-icon" aria-hidden="true"></div>
-          <p class="now-temp" id="now-temp">--°</p>
-          <h1 id="now-cond">Loading…</h1>
-          <p class="now-feels" id="now-feels">FEELS LIKE --°</p>
-          <p class="now-range" id="now-range">High --° · Low --°</p>
+        <div class="now-card">
+          <div class="now-main">
+            <p class="now-temp" id="now-temp">--°</p>
+            <div class="now-icon" id="now-icon" aria-hidden="true"></div>
+          </div>
+          <div class="now-copy">
+            <h2 id="now-cond">Loading…</h2>
+            <p id="now-feels">Feels like --° · Wind —</p>
+            <p id="now-range">High --° · Low --°</p>
+          </div>
         </div>
+        <hr class="now-rule" />
         <div class="alert-banner" id="alert-banner" hidden>
           <button class="alert-toggle" id="alert-toggle" type="button" aria-expanded="false" aria-controls="alert-list">
             <span class="alert-toggle-text">
@@ -200,6 +205,6 @@
       </button>
     </nav>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="tabs.js?v=20261203c"></script>
+    <script src="tabs.js?v=20261203e"></script>
   </body>
 </html>
