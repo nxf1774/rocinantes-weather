@@ -6,7 +6,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1c1c1e" />
+    <meta name="theme-color" content="#151c25" />
     <meta http-equiv="Cache-Control" content="public, max-age=300, must-revalidate" />
     <title>Today’s Weather Conditions</title>
     <script>
@@ -30,499 +30,130 @@
         document.querySelector('meta[name="theme-color"]')?.setAttribute("content", chrome[palette][theme]);
       })();
     </script>
-    <link rel="stylesheet" href="styles.css?v=20261126b" />
+    <link rel="stylesheet" href="styles.css?v=20261203m" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800&display=swap" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231c1c1e'/%3E%3Cpath fill='%23ff9f0a' d='M16 7a2 2 0 0 1 2 2v1h-4V9a2 2 0 0 1 2-2zm7.07 3.93 1.41 1.41-1.41 1.41-1.41-1.41 1.41-1.41zM7 16h1v4H7a2 2 0 1 1 0-4zm17 0h1a2 2 0 1 1 0 4h-1v-4zM8.34 10.93l1.41 1.41-1.41 1.41-1.41-1.41 1.41-1.41zM16 13a5 5 0 1 1 0 10 5 5 0 0 1 0-10z'/%3E%3C/svg%3E" />
   </head>
   <body>
-    <div class="phone">
-      <header class="top-bar">
-        <div class="house-switch" role="tablist" aria-label="Choose house">
-          <button class="icon-btn" type="button" role="tab" id="house-home" data-house="home" aria-label="Home location" aria-selected="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M4.2 11.2 12 4.4l7.8 6.8"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M6.6 10.4V19h10.8v-8.6"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linejoin="round"
-              />
-              <path d="M10.3 19v-4.6h3.4V19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-            </svg>
-          </button>
-          <button class="icon-btn" type="button" role="tab" id="house-beach" data-house="beach" aria-label="Away location" aria-selected="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12.4 13.2V5.6"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-              <path
-                d="M12.4 5.6c2.8 0 6.2 1.6 6.2 3.6 0 1.1-1.6 1.6-3.2 1.4"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-              <path
-                d="M12.4 5.6C9.6 5.6 6.2 7.2 6.2 9.2c0 1.1 1.6 1.6 3.2 1.4"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-              <path
-                d="M4 17.2c1.4-1 2.8-1 4.2 0s2.8 1 4.2 0 2.8-1 4.2 0 2.8 1 4.2 0"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-              <path
-                d="M4 20.2c1.4-1 2.8-1 4.2 0s2.8 1 4.2 0 2.8-1 4.2 0 2.8 1 4.2 0"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-            </svg>
-          </button>
+    <div class="tabs-shell">
+      <header class="loc-head" id="loc-head">
+        <div class="loc-tools">
+          <div class="tabs-houses" role="tablist" aria-label="Choose house">
+            <button type="button" role="tab" data-house="home" aria-selected="true">Home</button>
+            <button type="button" role="tab" data-house="beach" aria-selected="false">Away</button>
+          </div>
+          <div class="theme-pill" role="group" aria-label="Appearance">
+            <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7" />
+                <path d="M12 4.2v1.8M12 18v1.8M4.2 12H6M18 12h1.8M6.4 6.4l1.3 1.3M16.3 16.3l1.3 1.3M17.6 6.4l-1.3 1.3M7.7 16.3l-1.3 1.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.2 4.6a7.2 7.2 0 1 0 4.4 12.4A6.2 6.2 0 0 1 15.2 4.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
         </div>
-        <h1 class="visually-hidden">Today’s Weather Conditions</h1>
-        <button class="top-place" id="place" type="button" aria-label="Edit location ZIP">
-          <span id="place-text">Home</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M14.2 5.8 18.2 9.8 8 20H4v-4L14.2 5.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-            <path d="M12.6 7.4 16.6 11.4" fill="none" stroke="currentColor" stroke-width="1.8" />
-          </svg>
-        </button>
-        <div class="top-actions">
-          <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch to light theme">
-            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7" />
-              <path
-                d="M12 3.4v2.1M12 18.5v2.1M3.4 12h2.1M18.5 12h2.1M6 6l1.5 1.5M16.5 16.5 18 18M18 6l-1.5 1.5M7.5 16.5 6 18"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-            </svg>
-            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M15.2 4.4a8.2 8.2 0 1 0 4.4 14.1 7 7 0 0 1-4.4-14.1Z"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </button>
-          <button class="icon-btn" id="share-btn" type="button" aria-label="Share">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-              <path
-                d="M12 14V4m0 0 3.2 3.2M12 4 8.8 7.2"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </button>
+        <div class="loc-title">
+          <h1 class="loc-name" id="place">—</h1>
+          <span class="loc-pin" id="loc-pin" hidden>Pinned</span>
         </div>
+        <p class="loc-meta">
+          <span>Your weather · updated <span id="loc-updated">—</span></span>
+          <button class="loc-refresh" id="precise-btn" type="button" aria-label="Use precise location">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <path d="M12 3.5v3.2M12 17.3v3.2M3.5 12h3.2M17.3 12h3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="loc-refresh" id="refresh-btn" type="button" aria-label="Refresh weather">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19.5 12a7.5 7.5 0 1 1-2.1-5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M19.6 4.8v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </p>
+        <p class="loc-error" id="loc-error" hidden></p>
+        <form class="place-search" id="place-search" hidden>
+          <input id="place-query" type="search" placeholder="ZIP or town" autocomplete="postal-code" enterkeyhint="search" aria-label="ZIP or town" />
+          <button type="submit">Set</button>
+        </form>
       </header>
 
-      <div class="alert-banner" id="alert-banner" hidden>
-        <button
-          class="alert-toggle"
-          id="alert-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="alert-list"
-        >
-          <span class="alert-toggle-text">
-            <strong id="alert-title"></strong>
-            <small id="alert-meta"></small>
-          </span>
-          <svg class="cue-chevron" viewBox="0 0 16 16" aria-hidden="true">
-            <path
-              d="M3.4 6.1 8 10.5 12.6 6.1"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </button>
-        <div class="alert-list" id="alert-list" hidden></div>
-      </div>
-
-      <main>
-        <section class="now" aria-live="polite">
-          <div class="dash">
-            <div class="temp-col">
-              <div class="temp-block">
-                <div id="temp-gauge"></div>
-                <div class="temp-core">
-                  <div class="t"><span id="temp">--</span>°</div>
-                  <div class="hl"><b id="gauge-hi">--</b> | <span id="gauge-lo">--</span></div>
-                </div>
-              </div>
-              <div class="under-gauge">
-                <div class="wx" id="hero-icon" aria-hidden="true"></div>
-                <h2 class="condition" id="condition">Loading…</h2>
-                <p class="feels" id="feels">Feels like --°</p>
-              </div>
-            </div>
-            <div class="side">
-              <div class="mini" id="precip-g"></div>
-              <div class="mini" id="wind-g"></div>
-            </div>
+      <section class="tab-panel" data-panel="now" id="panel-now">
+        <div class="now-card">
+          <div class="now-main">
+            <p class="now-temp" id="now-temp">--°</p>
+            <div class="now-icon" id="now-icon" aria-hidden="true"></div>
           </div>
-        </section>
-
-        <section class="tonight">
-          <div class="panel-switch forecast-switch" role="tablist" aria-label="Forecast range">
-            <button type="button" role="tab" id="forecast-daily" data-forecast="daily" aria-selected="true" aria-controls="forecast-daily-panel">Daily</button>
-            <button type="button" role="tab" id="forecast-hourly" data-forecast="hourly" aria-selected="false" aria-controls="forecast-hourly-panel" tabindex="-1">Hourly</button>
+          <div class="now-copy">
+            <h2 id="now-cond">Loading…</h2>
+            <p id="now-feels">Feels like --° · Wind —</p>
+            <p id="now-range">High --° · Low --°</p>
           </div>
-          <div class="forecast-stage">
-            <div id="forecast-hourly-panel" class="forecast-panel" data-forecast-panel="hourly" role="tabpanel" aria-labelledby="forecast-hourly" aria-hidden="true" inert>
-              <div class="hourly" id="hourly" hidden>
-                <p class="hourly-kicker">Hourly Temperatures and PoP</p>
-                <div class="hourly-wrap">
-                  <div class="hourly-day-pin" id="hourly-day-pin" hidden></div>
-                  <div class="hourly-scroll" id="hourly-scroll" tabindex="0" aria-label="Hourly Temperatures and PoP, scroll sideways"></div>
-                </div>
-              </div>
-            </div>
-            <div id="forecast-daily-panel" class="forecast-panel is-active" data-forecast-panel="daily" role="tabpanel" aria-labelledby="forecast-daily">
-              <div class="tray-card" id="day-tray">
-                <p class="tray-empty" id="tray-empty" hidden>Loading National Weather Service…</p>
-                <div class="day-strip" id="day-strip" role="list" aria-label="Daily forecast, afternoon over evening"></div>
-                <div class="tray-lip">
-                  <svg class="cue-chevron" viewBox="0 0 16 16" aria-hidden="true">
-                    <path
-                      d="M3.4 6.1 8 10.5 12.6 6.1"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.7"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  <button
-                    class="tray-hit"
-                    id="tray-handle"
-                    type="button"
-                    aria-label="Open today’s forecast"
-                    aria-expanded="false"
-                    aria-controls="day-detail"
-                  ></button>
-                </div>
-                <div class="tray-slide" id="tray-slide">
-                  <div class="tray-slide-inner">
-                    <div class="tray-copy" id="day-detail" role="region" aria-label="Selected day forecast" aria-hidden="true" inert>
-                      <div class="forecast-head">
-                        <div>
-                          <p class="forecast-name" id="detail-name"></p>
-                          <p class="forecast-short" id="detail-short"></p>
-                        </div>
-                        <p class="forecast-temp tray-figure">
-                          <span class="tray-beside-icon" id="detail-day-icon" aria-hidden="true"></span>
-                          <span id="detail-hi"></span>
-                        </p>
-                      </div>
-                      <p class="forecast-detail" id="detail-day"></p>
-                      <div class="night-block" id="detail-night-block" hidden>
-                        <div class="forecast-head">
-                          <div>
-                            <p class="forecast-name" id="detail-night-name"></p>
-                            <p class="forecast-short" id="detail-night-short"></p>
-                          </div>
-                          <p class="forecast-temp tray-figure">
-                            <span class="tray-beside-icon" id="detail-night-icon" aria-hidden="true"></span>
-                            <span id="detail-lo"></span>
-                          </p>
-                        </div>
-                        <p class="forecast-detail" id="detail-night"></p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <p class="visually-hidden" id="tray-status" aria-live="polite"></p>
-            </div>
+        </div>
+        <hr class="now-rule" />
+        <div class="alert-banner" id="alert-banner" hidden>
+          <button class="alert-toggle" id="alert-toggle" type="button" aria-expanded="false" aria-controls="alert-list">
+            <span class="alert-toggle-text">
+              <strong id="alert-title"></strong>
+              <small id="alert-meta"></small>
+            </span>
+            <svg class="cue-chevron" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.4 6.1 8 10.5 12.6 6.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="alert-list" id="alert-list" hidden></div>
+        </div>
+        <p class="plain" id="plain">Loading the next day of weather…</p>
+        <h2 class="section-label">Right now</h2>
+        <div class="tiles" id="tiles"></div>
+      </section>
+
+      <section class="tab-panel" data-panel="extended" id="panel-extended" hidden>
+        <h2 class="forecast-title">10-day forecast</h2>
+        <div class="range-card">
+          <div id="ranges"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-panel="radar" id="panel-radar" hidden>
+        <div class="radar-card">
+          <div class="radar-toolbar">
+            <p class="hourly-kicker" id="radar-title">Radar</p>
+            <button class="radar-play" id="radar-play" type="button" aria-pressed="false">Play</button>
           </div>
-        </section>
-
-        <section class="details" id="details">
-          <div class="panel-switch" role="tablist" aria-label="Radar, conditions, or almanac">
-            <button type="button" role="tab" id="panel-radar" data-panel="radar" aria-selected="false">Radar</button>
-            <button type="button" role="tab" id="panel-conditions" data-panel="conditions" aria-selected="true">Conditions</button>
-            <button type="button" role="tab" id="panel-almanac" data-panel="almanac" aria-selected="false">Almanac</button>
+          <div class="radar-frame" id="radar-map"></div>
+          <div class="dbz" aria-label="Reflectivity in dBZ">
+            <span style="background:#04e9e7">5</span>
+            <span style="background:#019ff4">15</span>
+            <span style="background:#02fd02">25</span>
+            <span style="background:#fdf802">35</span>
+            <span style="background:#fd9500">45</span>
+            <span style="background:#fd0000;color:#fff">55</span>
+            <span style="background:#f800fd;color:#fff">65</span>
+            <span style="background:#9854c6;color:#fff">75</span>
           </div>
-          <div class="conditions-card">
-          <div id="conditions-panel">
-          <article class="row">
-            <div class="glyph" aria-hidden="true">
-              <svg viewBox="0 0 36 36">
-                <path
-                  d="M10 11h13.5a3.5 3.5 0 0 1 0 7H10V11Z"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linejoin="round"
-                />
-                <path d="M10 11V25.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V18" fill="none" stroke="currentColor" stroke-width="1.7" />
-                <path d="M12.5 22.5h8" stroke="#4da3ff" stroke-width="3" stroke-linecap="round" />
-              </svg>
-            </div>
-            <div class="label stacked">
-              <span>Past 24-hr Rain</span>
-              <small>Observed</small>
-            </div>
-            <div class="value" id="precip">—</div>
-          </article>
-
-          <article class="row">
-            <div class="glyph" aria-hidden="true">
-              <svg viewBox="0 0 36 36">
-                <path
-                  d="M9 22.5a7 7 0 0 1 1.2-13.2 8 8 0 0 1 15.3 1.6A6.2 6.2 0 0 1 27 22.5"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                />
-                <circle cx="13.5" cy="25.2" r="1.05" fill="currentColor" />
-                <circle cx="18" cy="27.2" r="1.05" fill="currentColor" />
-                <circle cx="22.5" cy="25.2" r="1.05" fill="currentColor" />
-                <circle cx="16" cy="23.4" r="1.05" fill="currentColor" />
-                <circle cx="20.2" cy="23.4" r="1.05" fill="currentColor" />
-              </svg>
-            </div>
-            <div class="label">Humidity</div>
-            <div class="value" id="humidity">—</div>
-          </article>
-
-          <article class="row">
-            <div class="glyph dew" aria-hidden="true">
-              <svg viewBox="0 0 36 36">
-                <path
-                  d="M8.5 22a9.5 9.5 0 0 1 19 0"
-                  fill="none"
-                  stroke="var(--gauge-track)"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                />
-                <path
-                  d="M8.5 22a9.5 9.5 0 0 1 14.2-8.3"
-                  fill="none"
-                  stroke="#b7d44a"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                />
-                <path
-                  d="M18 13.2c2.1 3.3 3.4 5.6 3.4 7.6a3.4 3.4 0 1 1-6.8 0c0-2 1.3-4.3 3.4-7.6Z"
-                  fill="#4da3ff"
-                />
-              </svg>
-            </div>
-            <div class="label">Dew Point</div>
-            <div class="value" id="dew">—</div>
-          </article>
-
-          <article class="row">
-            <div class="glyph" aria-hidden="true">
-              <svg viewBox="0 0 36 36">
-                <path
-                  d="M18 15.2a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                />
-                <path
-                  d="M6.8 18.5S11.2 10.8 18 10.8 29.2 18.5 29.2 18.5 24.8 26.2 18 26.2 6.8 18.5 6.8 18.5Z"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                />
-              </svg>
-            </div>
-            <div class="label">Visibility</div>
-            <div class="value" id="visibility">—</div>
-          </article>
-
-          <article class="row">
-            <div class="glyph" id="pressure-icon" aria-hidden="true"></div>
-            <div class="label stacked">
-              <span>Pressure</span>
-              <small id="pressure-trend">—</small>
-            </div>
-            <div class="value" id="pressure">—</div>
-          </article>
-
-          <article class="row">
-            <div class="glyph" aria-hidden="true">
-              <svg viewBox="0 0 36 36">
-                <circle cx="18" cy="18" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6" />
-                <text x="18" y="20.2" text-anchor="middle" font-size="7.2" font-weight="700" fill="currentColor" font-family="system-ui">UV</text>
-                <path
-                  d="M18 7.2v2.4M18 26.4v2.4M7.2 18h2.4M26.4 18h2.4M10.4 10.4l1.7 1.7M23.9 23.9l1.7 1.7M25.6 10.4l-1.7 1.7M12.1 23.9l-1.7 1.7"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                />
-              </svg>
-            </div>
-            <div class="label stacked">
-              <span>UV Index</span>
-              <small id="uv-level">—</small>
-            </div>
-            <div class="value" id="uv">—</div>
-          </article>
-
-          <article class="row">
-            <div class="glyph aqi" aria-hidden="true">
-              <svg viewBox="0 0 36 36">
-                <circle cx="18" cy="18" r="11" fill="none" stroke="#34c759" stroke-width="1.8" />
-                <path d="M18 12.2v11.6M12.2 18h11.6" stroke="#34c759" stroke-width="2.1" stroke-linecap="round" />
-              </svg>
-            </div>
-            <div class="label stacked">
-              <span>Air Quality</span>
-              <small id="aqi-level">US AQI</small>
-            </div>
-            <div class="value" id="aqi">—</div>
-          </article>
+          <div class="radar-meta">
+            <span><b id="radar-stamp">—</b> · <span id="radar-time">Updated —</span></span>
+            <a id="radar-link" href="https://mesonet.agron.iastate.edu/GIS/apps/rview/warnings.phtml" target="_blank" rel="noopener noreferrer">Full radar</a>
           </div>
-          <div id="almanac-panel" hidden>
-            <div class="almanac-band">
-              <div class="almanac-end">
-                <div class="almanac-val cool" id="almanac-rl">—</div>
-                <div class="almanac-meta" id="almanac-rl-label">Low</div>
-              </div>
-              <p class="almanac-band-title">Records</p>
-              <div class="almanac-end high">
-                <div class="almanac-val warm" id="almanac-rh">—</div>
-                <div class="almanac-meta" id="almanac-rh-label">High</div>
-              </div>
-            </div>
-            <div class="almanac-capsule" aria-hidden="true">
-              <div class="almanac-glass"></div>
-              <div class="almanac-normals" id="almanac-normals-span" hidden></div>
-              <div class="almanac-today" id="almanac-today-mark" hidden></div>
-            </div>
-            <div class="almanac-band">
-              <div class="almanac-end">
-                <div class="almanac-val cool" id="almanac-nl">—</div>
-                <div class="almanac-meta">Low</div>
-              </div>
-              <p class="almanac-band-title">Normals<small>1991–2020</small></p>
-              <div class="almanac-end high">
-                <div class="almanac-val warm" id="almanac-nh">—</div>
-                <div class="almanac-meta">High</div>
-              </div>
-            </div>
-            <p class="almanac-group">Sky</p>
-            <div class="sky-grid">
-              <div class="sky-tile">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 16.5h16" stroke="#ff9f0a" stroke-width="1.6" stroke-linecap="round"/>
-                  <path d="M12 16.5a5 5 0 1 1 5-5" stroke="#ff9f0a" stroke-width="1.6"/>
-                  <path d="M12 6.2V4.4M18.4 9.2l1.3-1.3M5.6 9.2 4.3 7.9" stroke="#ff9f0a" stroke-width="1.5" stroke-linecap="round"/>
-                </svg>
-                <div>
-                  <div class="label stacked"><span>Sunrise</span></div>
-                  <div class="value" id="almanac-sunrise">—</div>
-                </div>
-              </div>
-              <div class="sky-tile">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 16.5h16" stroke="#ff9f0a" stroke-width="1.6" stroke-linecap="round"/>
-                  <path d="M7 16.5a5 5 0 0 1 10 0" stroke="#ff9f0a" stroke-width="1.6"/>
-                  <path d="M12 8.2V6.6M18.2 11l1.2-1.2M5.8 11 4.6 9.8" stroke="#ff9f0a" stroke-width="1.5" stroke-linecap="round"/>
-                </svg>
-                <div>
-                  <div class="label stacked"><span>Sunset</span></div>
-                  <div class="value" id="almanac-sunset">—</div>
-                </div>
-              </div>
-              <div class="sky-tile">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 16.5h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                  <path d="M15.2 8.4c-1 .3-1.9.9-2.6 1.6A6.2 6.2 0 0 0 15 19.2 6.2 6.2 0 1 1 15.2 8.4Z" fill="currentColor" opacity="0.88"/>
-                </svg>
-                <div>
-                  <div class="label stacked"><span>Moonrise</span></div>
-                  <div class="value" id="almanac-moonrise">—</div>
-                </div>
-              </div>
-              <div class="sky-tile">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 16.5h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                  <path d="M15.2 5.6c-1 .3-1.9.9-2.6 1.6A6.2 6.2 0 0 0 15 16.4 6.2 6.2 0 1 1 15.2 5.6Z" fill="currentColor" opacity="0.88"/>
-                </svg>
-                <div>
-                  <div class="label stacked"><span>Moonset</span></div>
-                  <div class="value" id="almanac-moonset">—</div>
-                </div>
-              </div>
-              <div class="sky-tile">
-                <span id="moon-icon" class="sky-icon" aria-hidden="true"></span>
-                <div>
-                  <div class="label stacked"><span>Moon</span><small id="moon-name">—</small></div>
-                  <div class="value" id="moon-pct">—</div>
-                </div>
-              </div>
-              <div class="sky-tile">
-                <span id="full-moon-icon" class="sky-icon" aria-hidden="true"></span>
-                <div>
-                  <div class="label stacked"><span>Next full</span><small id="next-full-sub">—</small></div>
-                  <div class="value" id="next-full">—</div>
-                </div>
-              </div>
-            </div>
-            <p class="almanac-foot" id="almanac-foot">Climate station</p>
-            <p class="almanac-foot">
-              Data courtesy
-              <a href="https://www.rcc-acis.org/">RCC-ACIS</a>
-            </p>
-          </div>
-          <div id="radar-panel" hidden>
-            <div class="map-frame" id="radar-frame">
-              <p class="radar-placeholder" id="radar-placeholder">Windy radar</p>
-            </div>
-            <p class="radar-note" id="radar-note">Radar for the active house.</p>
-            <p class="radar-credit">
-              Radar from
-              <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy.com</a>.
-            </p>
-          </div>
-          </div>
-        </section>
+          <p class="radar-attrib">Radar: Iowa Environmental Mesonet / NOAA NEXRAD</p>
+        </div>
+      </section>
 
+      <section class="tab-panel" data-panel="almanac" id="panel-almanac" hidden>
+        <div class="almanac-card" id="sky-card"></div>
+        <div class="almanac-card" id="moon-card"></div>
+        <div class="almanac-card" id="record-card"></div>
+      </section>
+
+      <footer class="tab-foot">
         <p class="page-foot">
-          <span class="updated" id="updated"></span>
+          <span class="updated" id="updated">Updated —</span>
           <span class="foot-tail">
             <span class="foot-sep" aria-hidden="true">|</span>
             <span class="copyright">© 2026 Neil Fluhr</span>
@@ -538,62 +169,50 @@
           <summary>
             Lawyer Stuff
             <svg class="cue-chevron" viewBox="0 0 16 16" aria-hidden="true">
-              <path
-                d="M3.4 6.1 8 10.5 12.6 6.1"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
+              <path d="M3.4 6.1 8 10.5 12.6 6.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </summary>
           <div class="credits-body">
-          <p>
-            <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
-            · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
-            · adapted for display
-          </p>
-          <p>
-            Forecasts and alerts from the
-            <a href="https://www.weather.gov/">National Weather Service</a>
-            are U.S. government works, not subject to copyright, and are not an official NWS product.
-          </p>
-          <p>
-            Radar map from
-            <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy.com</a>
-          </p>
-          <p>
-            Almanac:
-            <a href="https://www.rcc-acis.org/">RCC-ACIS</a>
-            · ZIP:
-            <a href="https://www.zippopotam.us/">Zippopotam.us</a>
-            (<a href="https://opendatacommons.org/licenses/odbl/1.0/">ODbL</a>,
-            <a href="https://www.geonames.org/">GeoNames</a>)
-            · Location:
-            <a href="https://www.bigdatacloud.com/">BigDataCloud</a>
-          </p>
+            <p>
+              <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+              · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            </p>
+            <p>
+              Forecasts and alerts from the
+              <a href="https://www.weather.gov/">National Weather Service</a>.
+              Radar from the
+              <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener noreferrer">Iowa Environmental Mesonet</a>.
+            </p>
+            <p>
+              Moon from the
+              <a href="https://aa.usno.navy.mil/data/docs/api">U.S. Naval Observatory</a>.
+              Climate normals and records from
+              <a href="https://www.rcc-acis.org/">NOAA ACIS</a>.
+            </p>
           </div>
         </details>
-      </main>
+      </footer>
     </div>
 
-    <div class="toast" id="toast" hidden></div>
-    <div class="sheet" id="zip-sheet" hidden>
-      <div class="sheet-card" role="dialog" aria-labelledby="zip-sheet-title">
-        <div class="sheet-handle"></div>
-        <h2 id="zip-sheet-title">Home location</h2>
-        <p class="sheet-hint">Used for weather, radar, alerts, and today’s almanac at the nearest climate station.</p>
-        <label for="zip-input">ZIP code</label>
-        <input id="zip-input" inputmode="numeric" maxlength="5" autocomplete="postal-code" />
-        <p class="sheet-error" id="zip-error" hidden></p>
-        <button class="btn-locate" id="zip-locate" type="button">Use my location</button>
-        <div class="sheet-actions">
-          <button class="btn-cancel" id="zip-cancel" type="button">Cancel</button>
-          <button class="btn-save" id="zip-save" type="button">Save</button>
-        </div>
-      </div>
-    </div>
-    <script src="app.js?v=20261126b"></script>
+    <nav class="tabbar" aria-label="Sections">
+      <button type="button" data-tab="now" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Now
+      </button>
+      <button type="button" data-tab="extended" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.5V7M16 3.5V7M4 9.5h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Extended
+      </button>
+      <button type="button" data-tab="radar" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20a8 8 0 0 1-8-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 16a4 4 0 0 1-4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><path d="M12 12 19 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Radar
+      </button>
+      <button type="button" data-tab="almanac" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 5.2a7.2 7.2 0 1 0 4.2 12.6A6.4 6.4 0 0 1 15.2 5.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        Almanac
+      </button>
+    </nav>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js?v=20261203m"></script>
   </body>
 </html>
