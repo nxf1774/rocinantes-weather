@@ -8,12 +8,18 @@ body {
 }
 
 .tabs-shell {
+  display: flex;
+  flex-direction: column;
   width: min(430px, 100%);
   min-height: 100dvh;
   margin: 0 auto;
   background: var(--bg);
   color: var(--text);
-  padding: calc(4px + env(safe-area-inset-top)) 16px calc(78px + env(safe-area-inset-bottom));
+  padding: calc(4px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
+}
+
+.tab-panel:not([hidden]) {
+  flex: 1 0 auto;
 }
 
 .loc-head {
@@ -476,7 +482,8 @@ body {
 }
 
 .tab-foot {
-  margin-top: 22px;
+  margin-top: auto;
+  padding-top: 18px;
   padding-bottom: 8px;
 }
 

@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="../styles.css?v=20261126b" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800&display=swap" />
-    <link rel="stylesheet" href="tabs.css?v=20261203g" />
+    <link rel="stylesheet" href="tabs.css?v=20261203h" />
   </head>
   <body>
     <div class="tabs-shell">
@@ -138,42 +138,43 @@
         <div class="almanac-card" id="sky-card"></div>
         <div class="almanac-card" id="moon-card"></div>
         <div class="almanac-card" id="record-card"></div>
-        <div class="tab-foot">
-          <p class="page-foot">
-            <span class="updated" id="updated">Updated —</span>
-            <span class="foot-tail">
-              <span class="foot-sep" aria-hidden="true">|</span>
-              <span class="copyright">© 2026 Neil Fluhr</span>
-            </span>
-          </p>
-          <div class="palette-picker" role="group" aria-label="Palette">
-            <span>Palette</span>
-            <button type="button" data-palette="slate" aria-pressed="true"><i aria-hidden="true"></i>Slate</button>
-            <button type="button" data-palette="amber" aria-pressed="false"><i aria-hidden="true"></i>Amber</button>
-            <button type="button" data-palette="teal" aria-pressed="false"><i aria-hidden="true"></i>Teal</button>
-          </div>
-          <details class="credits">
-            <summary>
-              Lawyer Stuff
-              <svg class="cue-chevron" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M3.4 6.1 8 10.5 12.6 6.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </summary>
-            <div class="credits-body">
-              <p>
-                <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
-                · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
-              </p>
-              <p>
-                Forecasts and alerts from the
-                <a href="https://www.weather.gov/">National Weather Service</a>.
-                Radar from the
-                <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener noreferrer">Iowa Environmental Mesonet</a>.
-              </p>
-            </div>
-          </details>
-        </div>
       </section>
+
+      <footer class="tab-foot">
+        <p class="page-foot">
+          <span class="updated" id="updated">Updated —</span>
+          <span class="foot-tail">
+            <span class="foot-sep" aria-hidden="true">|</span>
+            <span class="copyright">© 2026 Neil Fluhr</span>
+          </span>
+        </p>
+        <div class="palette-picker" role="group" aria-label="Palette">
+          <span>Palette</span>
+          <button type="button" data-palette="slate" aria-pressed="true"><i aria-hidden="true"></i>Slate</button>
+          <button type="button" data-palette="amber" aria-pressed="false"><i aria-hidden="true"></i>Amber</button>
+          <button type="button" data-palette="teal" aria-pressed="false"><i aria-hidden="true"></i>Teal</button>
+        </div>
+        <details class="credits">
+          <summary>
+            Lawyer Stuff
+            <svg class="cue-chevron" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.4 6.1 8 10.5 12.6 6.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="credits-body">
+            <p>
+              <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+              · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+            </p>
+            <p>
+              Forecasts and alerts from the
+              <a href="https://www.weather.gov/">National Weather Service</a>.
+              Radar from the
+              <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener noreferrer">Iowa Environmental Mesonet</a>.
+            </p>
+          </div>
+        </details>
+      </footer>
     </div>
 
     <nav class="tabbar" aria-label="Sections">
@@ -195,6 +196,6 @@
       </button>
     </nav>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="tabs.js?v=20261203g"></script>
+    <script src="tabs.js?v=20261203h"></script>
   </body>
 </html>
