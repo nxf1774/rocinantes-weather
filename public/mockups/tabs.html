@@ -36,7 +36,7 @@
     <link rel="stylesheet" href="../styles.css?v=20261126b" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800&display=swap" />
-    <link rel="stylesheet" href="tabs.css?v=20261203f" />
+    <link rel="stylesheet" href="tabs.css?v=20261203g" />
   </head>
   <body>
     <div class="tabs-shell">
@@ -103,30 +103,8 @@
       </section>
 
       <section class="tab-panel" data-panel="extended" id="panel-extended" hidden>
-        <h2 class="section-label">Daily</h2>
-        <div class="day-strip" id="day-strip" aria-label="Daily forecast"></div>
-        <div class="tray-card" id="day-tray">
-          <div class="tray-lip">
-            <svg class="cue-chevron" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M3.4 6.1 8 10.5 12.6 6.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <button class="tray-hit" id="tray-handle" type="button" aria-label="Open the selected day" aria-expanded="false" aria-controls="day-detail"></button>
-          </div>
-          <div class="tray-slide" id="tray-slide">
-            <div class="tray-slide-inner">
-              <div class="tray-copy" id="day-detail">
-                <p class="forecast-name" id="detail-name"></p>
-                <p class="forecast-detail" id="detail-text"></p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="hour-card">
-          <p class="hourly-kicker">Hourly Temperatures and PoP</p>
-          <div class="hour-scroll" id="hour-scroll"></div>
-        </div>
+        <h2 class="forecast-title">10-day forecast</h2>
         <div class="range-card">
-          <p class="hourly-kicker">10-day range</p>
           <div id="ranges"></div>
         </div>
       </section>
@@ -217,6 +195,6 @@
       </button>
     </nav>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="tabs.js?v=20261203f"></script>
+    <script src="tabs.js?v=20261203g"></script>
   </body>
 </html>

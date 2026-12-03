@@ -261,15 +261,6 @@ async function loadAlerts() {
   });
 }
 
-async function loadForecast() {
-  const here = house();
-  const headers = { Accept: "application/geo+json" };
-  const point = await fetchJson(`https://api.weather.gov/points/${here.lat},${here.lon}`, { headers });
-  const url = point.properties?.forecast;
-  if (!url) return null;
-  return fetchJson(url, { headers });
-}
-
 function plainSentence(meteo) {
   const hours = meteo?.hourly;
   if (!hours?.time) return "Forecast details are still loading.";
@@ -394,147 +385,6 @@ function renderAlerts(payload) {
   banner.hidden = false;
 }
 
-function meteoDaily(meteo) {
-  const map = new Map();
-  (meteo?.daily?.time || []).forEach((day, index) => {
-    map.set(day, {
-      hi: num(meteo.daily.temperature_2m_max?.[index]),
-      lo: num(meteo.daily.temperature_2m_min?.[index]),
-      pop: num(meteo.daily.precipitation_probability_max?.[index]),
-    });
-  });
-  return map;
-}
-
-function renderDays(forecast, meteo) {
-  const periods = forecast?.properties?.periods || [];
-  const daily = meteoDaily(meteo);
-  const byDate = new Map();
-  periods.forEach((period) => {
-    const key = new Date(period.startTime).toLocaleDateString("en-CA", { timeZone: zone() });
-    const slot = byDate.get(key) || { key, label: "", hi: null, lo: null, text: "", pop: null };
-    if (period.isDaytime) {
-      slot.label = /today/i.test(period.name) ? "Today" : period.name;
-      slot.hi = period.temperature;
-      slot.text = period.detailedForecast || period.shortForecast || "";
-    } else {
-      if (slot.lo == null) slot.lo = period.temperature;
-      if (!slot.label) slot.label = /tonight/i.test(period.name) ? "Tonight" : period.name;
-      if (!slot.text) slot.text = period.detailedForecast || period.shortForecast || "";
-    }
-    byDate.set(key, slot);
-  });
-  byDate.forEach((slot) => {
-    const extra = daily.get(slot.key);
-    if (!extra) return;
-    if (slot.hi == null) slot.hi = extra.hi;
-    if (slot.lo == null) slot.lo = extra.lo;
-    if (slot.pop == null) slot.pop = extra.pop;
-  });
-  const days = [...byDate.values()].slice(0, 7);
-  const strip = document.getElementById("day-strip");
-  if (!days.length) {
-    strip.innerHTML = `<p class="plain">Daily forecast is unavailable.</p>`;
-    return;
-  }
-  strip.innerHTML = days
-    .map((day, index) => {
-      return `<button class="day-card${index === 0 ? " is-selected" : ""}" type="button" data-text="${escapeAttr(day.text)}">
-        <span class="dn-face">
-          <span class="dn-day"><span class="dn-label">${escapeAttr(day.label)}</span><span class="dn-hi">${day.hi == null ? "–" : Math.round(day.hi)}°</span></span>
-          <span class="dn-seam"><span class="dn-pop">${day.pop == null ? "" : `${Math.round(day.pop)}%`}</span></span>
-          <span class="dn-night"><span class="dn-lo">${day.lo == null ? "–" : Math.round(day.lo)}°</span></span>
-        </span>
-      </button>`;
-    })
-    .join("");
-  const first = days[0];
-  document.getElementById("detail-name").textContent = first.label;
-  document.getElementById("detail-text").textContent = first.text;
-}
-
-function escapeAttr(value) {
-  return String(value || "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;");
-}
-
-function renderHourly(meteo) {
-  const hours = meteo?.hourly;
-  const host = document.getElementById("hour-scroll");
-  if (!hours?.time) {
-    host.innerHTML = "";
-    return;
-  }
-  const now = Date.now();
-  const points = [];
-  hours.time.forEach((stamp, i) => {
-    const when = new Date(stamp);
-    if (when.getTime() < now - 3 * 3600000 || points.length >= 24) return;
-    const temp = num(hours.temperature_2m?.[i]);
-    if (temp == null) return;
-    points.push({
-      temp,
-      pop: num(hours.precipitation_probability?.[i]) || 0,
-      label: (() => {
-        const hour = hourInZone(when);
-        if (hour === 0) return "12a";
-        if (hour === 12) return "12p";
-        return hour > 12 ? `${hour - 12}p` : `${hour}a`;
-      })(),
-      hour: hourInZone(when),
-      now: Math.abs(when.getTime() - now) < 30 * 60000,
-    });
-  });
-  if (points.length < 2) return;
-  const w = points.length * 40;
-  const h = 150;
-  const bar = 26;
-  const top = 16;
-  const bottom = h - bar;
-  const temps = points.map((point) => point.temp);
-  const min = Math.min(...temps) - 2;
-  const max = Math.max(...temps) + 2;
-  const xs = points.map((_, i) => 20 + i * 40);
-  const ys = temps.map((temp) => top + ((max - temp) / (max - min)) * (bottom - top));
-  const line = xs.map((x, i) => `${i ? "L" : "M"}${x},${ys[i].toFixed(1)}`).join(" ");
-  const night = points
-    .map((point, i) =>
-      point.hour >= 21 || point.hour <= 6
-        ? `<rect x="${xs[i] - 20}" y="0" width="40" height="${bottom}" fill="var(--hour-night)"/>`
-        : ""
-    )
-    .join("");
-  const bars = points
-    .map((point, i) => {
-      const bh = Math.max(2, (point.pop / 100) * 18);
-      return `<rect x="${xs[i] - 4}" y="${h - 4 - bh}" width="8" height="${bh}" rx="2" fill="var(--hour-pop)"/>`;
-    })
-    .join("");
-  const dots = points
-    .map(
-      (point, i) =>
-        `<circle cx="${xs[i]}" cy="${ys[i].toFixed(1)}" r="${point.now ? 4 : 2.5}" fill="var(--hour-wash)" stroke="${point.now ? "var(--blue)" : "var(--hour-line)"}" stroke-width="2"/>`
-    )
-    .join("");
-  const nowAt = Math.max(0, points.findIndex((point) => point.now));
-  host.innerHTML = `
-    <svg class="hour-plot" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Hourly temperature and chance of rain">
-      <rect width="${w}" height="${bottom}" fill="var(--hour-wash)"/>
-      ${night}
-      <line x1="0" y1="${top}" x2="${w}" y2="${top}" stroke="var(--hour-grid)"/>
-      <line x1="0" y1="${(top + bottom) / 2}" x2="${w}" y2="${(top + bottom) / 2}" stroke="var(--hour-grid)"/>
-      <path d="${line} L${xs.at(-1)},${bottom} L${xs[0]},${bottom} Z" fill="var(--hour-fill-top)"/>
-      <path d="${line}" fill="none" stroke="var(--hour-line)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-      <line x1="${xs[nowAt]}" y1="0" x2="${xs[nowAt]}" y2="${bottom}" stroke="var(--blue)" stroke-opacity="0.55"/>
-      ${dots}
-      ${bars}
-    </svg>
-    <div class="hour-row temps">${points.map((point) => `<span class="${point.now ? "now" : ""}">${Math.round(point.temp)}°</span>`).join("")}</div>
-    <div class="hour-row pops">${points.map((point) => `<span>${point.pop}%</span>`).join("")}</div>
-    <div class="hour-row hours">${points.map((point) => `<span class="${point.now ? "now" : ""}">${point.now ? "Now" : point.label}</span>`).join("")}</div>`;
-}
 
 function mix(from, to, t) {
   const a = from.match(/\w\w/g).map((hex) => parseInt(hex, 16));
@@ -556,6 +406,8 @@ function renderRanges(meteo) {
       day,
       lo: num(daily.temperature_2m_min?.[i]),
       hi: num(daily.temperature_2m_max?.[i]),
+      pop: num(daily.precipitation_probability_max?.[i]),
+      inches: num(daily.precipitation_sum?.[i]),
     }))
     .filter((row) => row.day >= today && row.lo != null && row.hi != null)
     .slice(0, 10);
@@ -569,11 +421,14 @@ function renderRanges(meteo) {
       const width = Math.max(4, ((row.hi - row.lo) / span) * 100);
       const label = row.day === today ? "Today" : new Date(`${row.day}T12:00:00`).toLocaleDateString("en-US", { weekday: "short" });
       const color = mix("4aa3e0", "e8893a", (row.hi - min) / span);
+      const pop = row.pop == null ? "—" : `${Math.round(row.pop)}%`;
+      const inches = row.inches == null ? "—" : `${row.inches.toFixed(2)}″`;
       return `<div class="range-row">
         <span class="range-day">${label}</span>
         <span class="range-lo">${Math.round(row.lo)}°</span>
         <span class="range-track"><span class="range-fill" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%;background:${color}"></span></span>
         <span class="range-hi">${Math.round(row.hi)}°</span>
+        <span class="range-rain">${pop} · ${inches}</span>
       </div>`;
     })
     .join("");
@@ -727,8 +582,6 @@ function renderAll() {
   if (!bundle?.meteo) return;
   renderNow(bundle.meteo);
   renderAlerts(bundle.alerts);
-  renderDays(bundle.forecast, bundle.meteo);
-  renderHourly(bundle.meteo);
   renderRanges(bundle.meteo);
   renderAlmanac(bundle.meteo);
   setUpdated();
@@ -740,12 +593,11 @@ function renderAll() {
 
 async function refresh() {
   document.getElementById("now-cond").textContent = "Loading…";
-  const [meteo, alerts, forecast] = await Promise.all([
+  const [meteo, alerts] = await Promise.all([
     loadMeteo().catch(() => null),
     loadAlerts().catch(() => null),
-    loadForecast().catch(() => null),
   ]);
-  bundle = { meteo, alerts, forecast };
+  bundle = { meteo, alerts };
   renderAll();
   if (currentTab() === "radar") mountRadar();
 }
@@ -868,23 +720,6 @@ document.getElementById("alert-toggle").addEventListener("click", () => {
   list.hidden = !open;
   document.getElementById("alert-banner").classList.toggle("is-open", open);
   document.getElementById("alert-toggle").setAttribute("aria-expanded", open ? "true" : "false");
-});
-
-document.getElementById("day-strip").addEventListener("click", (event) => {
-  const card = event.target.closest(".day-card");
-  if (!card) return;
-  document.querySelectorAll(".day-card").forEach((item) => item.classList.toggle("is-selected", item === card));
-  document.getElementById("detail-name").textContent = card.querySelector(".dn-label")?.textContent || "";
-  document.getElementById("detail-text").textContent = card.dataset.text || "";
-  document.getElementById("day-tray").classList.add("is-open");
-  document.getElementById("tray-handle").setAttribute("aria-expanded", "true");
-});
-
-document.getElementById("tray-handle").addEventListener("click", () => {
-  const tray = document.getElementById("day-tray");
-  const open = !tray.classList.contains("is-open");
-  tray.classList.toggle("is-open", open);
-  document.getElementById("tray-handle").setAttribute("aria-expanded", open ? "true" : "false");
 });
 
 window.addEventListener("hashchange", () => showTab(currentTab()));
