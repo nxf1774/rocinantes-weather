@@ -1,9 +1,7 @@
 /* Tab-bar mockup. Loaded only by tabs.html. */
 
 body {
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
+  display: block;
   background: var(--page);
 }
 
@@ -555,35 +553,44 @@ body {
   padding-bottom: 8px;
 }
 
+/* Fixed to the viewport. A transform or backdrop-filter here makes iOS
+   scroll the bar away with the page, so centering uses inset and margin. */
 .tabbar {
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 0;
-  transform: translateX(-50%);
   width: min(430px, 100%);
-  z-index: 30;
+  margin-inline: auto;
+  z-index: 40;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
-  backdrop-filter: blur(18px);
+  gap: 4px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: var(--bg-elevated);
   border-top: 0.5px solid color-mix(in srgb, var(--text) 14%, transparent);
+  transform: none;
+  filter: none;
+  backdrop-filter: none;
 }
 
 .tabbar button {
   appearance: none;
   border: 0;
   background: transparent;
-  color: var(--muted);
+  color: #6b7280;
   font: inherit;
   font-size: 10px;
   font-weight: 650;
   letter-spacing: -0.1px;
-  padding: 4px 0 6px;
+  padding: 4px 0 5px;
+  margin: 0;
+  border-radius: 14px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   min-height: 48px;
 }
@@ -595,7 +602,17 @@ body {
 }
 
 .tabbar button[aria-selected="true"] {
-  color: var(--blue);
+  color: #1e3a8a;
+  background: color-mix(in srgb, #1e3a8a 14%, var(--bg-elevated));
+}
+
+[data-theme="dark"] .tabbar button {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .tabbar button[aria-selected="true"] {
+  color: #93c5fd;
+  background: color-mix(in srgb, #93c5fd 18%, var(--bg-elevated));
 }
 
 .tabbar button:focus {
@@ -603,9 +620,12 @@ body {
 }
 
 .tabbar button:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid #1e3a8a;
   outline-offset: -2px;
-  border-radius: 10px;
+}
+
+[data-theme="dark"] .tabbar button:focus-visible {
+  outline-color: #93c5fd;
 }
 
 .tabs-shell .alert-banner {
