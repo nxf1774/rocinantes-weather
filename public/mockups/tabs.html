@@ -35,19 +35,30 @@
     </script>
     <link rel="stylesheet" href="../styles.css?v=20261126b" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="tabs.css?v=20261203b" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800&display=swap" />
+    <link rel="stylesheet" href="tabs.css?v=20261203c" />
   </head>
   <body>
     <div class="tabs-shell">
-      <header class="tabs-top">
-        <div class="tabs-houses" role="tablist" aria-label="Choose house">
-          <button type="button" role="tab" data-house="home" aria-selected="true">Home</button>
-          <button type="button" role="tab" data-house="beach" aria-selected="false">Away</button>
+      <header class="loc-head" id="loc-head">
+        <div class="loc-tools">
+          <div class="tabs-houses" role="tablist" aria-label="Choose house">
+            <button type="button" role="tab" data-house="home" aria-selected="true">Home</button>
+            <button type="button" role="tab" data-house="beach" aria-selected="false">Away</button>
+          </div>
+          <button class="tabs-theme" id="theme-btn" type="button" aria-label="Switch theme">Theme</button>
         </div>
-        <p class="tabs-place" id="place">Home</p>
-        <button class="tabs-theme" id="theme-btn" type="button" aria-label="Switch theme">Theme</button>
+        <h1 class="loc-name" id="place">—</h1>
+        <p class="loc-meta">
+          <span>Your weather · updated <span id="loc-updated">—</span></span>
+          <button class="loc-refresh" id="refresh-btn" type="button" aria-label="Refresh weather">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19.5 12a7.5 7.5 0 1 1-2.1-5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M19.6 4.8v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </p>
       </header>
-      <p class="tabs-note">Tab mockup · not the live app</p>
 
       <section class="tab-panel" data-panel="now" id="panel-now">
         <div class="now-hero">
@@ -189,6 +200,6 @@
       </button>
     </nav>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="tabs.js?v=20261203b"></script>
+    <script src="tabs.js?v=20261203c"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 /* Tab-bar mockup. Fetches the same public sources as the live app. */
 const HOUSES = {
-  home: { id: "home", name: "Home", zip: "10001", lat: 40.7506, lon: -73.9971 },
+  home: { id: "home", name: "Home", zip: "21122", lat: 39.1206, lon: -76.495 },
   beach: { id: "beach", name: "Away", zip: "94102", lat: 37.7793, lon: -122.4193 },
 };
 const TABS = ["now", "extended", "radar", "almanac"];
@@ -41,7 +41,36 @@ function storageSet(key, value) {
 function house() {
   const saved = readLocations();
   const base = HOUSES[houseId] || HOUSES.home;
-  return { ...base, ...(saved[houseId] || {}), id: base.id, name: base.name };
+  const over = saved[houseId] || {};
+  return { ...base, ...over, id: base.id, slot: base.name };
+}
+
+function placeFromSaved(entry) {
+  const name = String(entry?.name || "");
+  return /,\s*[A-Z]{2}$/.test(name) ? name : "";
+}
+
+async function placeTitle() {
+  const here = house();
+  const saved = placeFromSaved(readLocations()[here.id]);
+  if (saved) return saved;
+  if (here.zip === "21122") return "Pasadena, MD";
+  try {
+    const data = await fetchJson(`https://api.zippopotam.us/us/${here.zip}`);
+    const place = data.places?.[0];
+    if (place) return `${place["place name"]}, ${place["state abbreviation"]}`;
+  } catch (error) {
+    /* keep the slot name */
+  }
+  return here.slot || "Home";
+}
+
+function setUpdated(date = new Date()) {
+  const stamp = date.toLocaleString("en-US", { timeZone: zone(), hour: "numeric", minute: "2-digit" });
+  const loc = document.getElementById("loc-updated");
+  const foot = document.getElementById("updated");
+  if (loc) loc.textContent = stamp;
+  if (foot) foot.textContent = `Updated ${stamp}`;
 }
 
 function readLocations() {
@@ -699,10 +728,11 @@ function renderAll() {
   renderHourly(bundle.meteo);
   renderRanges(bundle.meteo);
   renderAlmanac(bundle.meteo);
-  const stamp = new Date().toLocaleString("en-US", { timeZone: zone(), hour: "numeric", minute: "2-digit" });
-  const updated = document.getElementById("updated");
-  if (updated) updated.textContent = `Updated ${stamp}`;
-  document.getElementById("place").textContent = `${house().name} · ${house().zip}`;
+  setUpdated();
+  placeTitle().then((title) => {
+    const place = document.getElementById("place");
+    if (place) place.textContent = title;
+  });
 }
 
 async function refresh() {
@@ -764,6 +794,26 @@ document.querySelector(".tabs-houses").addEventListener("click", (event) => {
   syncHouses();
   refresh();
 });
+
+document.getElementById("refresh-btn").addEventListener("click", async () => {
+  const button = document.getElementById("refresh-btn");
+  button.classList.add("is-busy");
+  button.disabled = true;
+  try {
+    await refresh();
+  } finally {
+    button.classList.remove("is-busy");
+    button.disabled = false;
+  }
+});
+
+window.addEventListener(
+  "scroll",
+  () => {
+    document.getElementById("loc-head")?.classList.toggle("is-compact", window.scrollY > 28);
+  },
+  { passive: true }
+);
 
 document.getElementById("theme-btn").addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
