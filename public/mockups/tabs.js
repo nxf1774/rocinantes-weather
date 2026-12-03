@@ -818,14 +818,25 @@ window.addEventListener(
   { passive: true }
 );
 
-document.getElementById("theme-btn").addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+function syncThemePill() {
+  const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  document.querySelectorAll(".theme-pill [data-theme-choice]").forEach((button) => {
+    button.setAttribute("aria-pressed", button.dataset.themeChoice === theme ? "true" : "false");
+  });
+}
+
+document.querySelector(".theme-pill").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-theme-choice]");
+  if (!button) return;
+  const next = button.dataset.themeChoice === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = next;
   storageSet("weather-theme", next);
   if (radarBase) radarBase.setUrl(basemapUrl());
   const palette = document.documentElement.dataset.palette || "slate";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", CHROME[palette][next]);
+  syncThemePill();
 });
+syncThemePill();
 
 document.querySelector(".palette-picker").addEventListener("click", (event) => {
   const button = event.target.closest("[data-palette]");
